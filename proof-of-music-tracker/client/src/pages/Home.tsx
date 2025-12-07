@@ -37,13 +37,11 @@ export default function Home() {
             <p className="text-xl text-slate-300 mb-8">
               Quantify human contribution in AI-assisted music creation for royalty eligibility
             </p>
-            <Link href="/auth/login">
-              <a className="inline-block">
-                <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-700 hover:from-blue-700 hover:to-purple-800">
-                  <Play className="mr-2 h-5 w-5" />
-                  Get Started
-                </Button>
-              </a>
+            <Link href="/login">
+              <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-700 hover:from-blue-700 hover:to-purple-800">
+                <Play className="mr-2 h-5 w-5" />
+                Get Started
+              </Button>
             </Link>
           </motion.div>
         </div>

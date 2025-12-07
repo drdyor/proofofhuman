@@ -32,20 +32,20 @@ export default function DashboardNav() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/">
-            <a className="flex items-center gap-2 font-bold text-xl hover:opacity-80 transition-opacity">
+            <div className="flex items-center gap-2 font-bold text-xl hover:opacity-80 transition-opacity cursor-pointer">
               <Zap className="h-6 w-6 text-blue-400" />
               <span>Proof of Music</span>
-            </a>
+            </div>
           </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href}>
-                <a className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-700 transition-colors">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer">
                   <item.icon className="h-4 w-4" />
                   <span className="text-sm">{item.label}</span>
-                </a>
+                </div>
               </Link>
             ))}
           </div>
@@ -82,13 +82,13 @@ export default function DashboardNav() {
           <div className="md:hidden pb-4 border-t border-slate-700">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href}>
-                <a
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-700 transition-colors"
+                <div
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <item.icon className="h-4 w-4" />
                   <span className="text-sm">{item.label}</span>
-                </a>
+                </div>
               </Link>
             ))}
             <div className="border-t border-slate-700 mt-2 pt-2">

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import DashboardNav from "@/components/DashboardNav";
+import { CollaboratorManager } from "@/components/sessions/CollaboratorManager";
 import { trpc } from "@/lib/trpc";
 import {
   ArrowLeft,
@@ -16,6 +17,7 @@ import {
   Music,
   Zap,
   FileText,
+  GitCommit,
 } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { motion } from "framer-motion";
@@ -44,15 +46,14 @@ const ACTIVITY_SOURCES = [
 ];
 
 export default function SessionDetail() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { id } = useParams();
   const sessionId = parseInt(id as string);
 
   const [showActivityForm, setShowActivityForm] = useState(false);
   const [activityForm, setActivityForm] = useState({
-    type: "human" as "human" | "ai",
     action: "",
-    category: "melody",
+    category: "melody" as typeof ACTIVITY_CATEGORIES[number],
     description: "",
     source: "manual",
   });
@@ -80,9 +81,8 @@ export default function SessionDetail() {
 
   const logActivityMutation = trpc.activities.log.useMutation({
     onSuccess: () => {
-      toast.success("Activity logged successfully!");
+      toast.success("✨ Changes committed!");
       setActivityForm({
-        type: "human",
         action: "",
         category: "melody",
         description: "",
@@ -92,23 +92,24 @@ export default function SessionDetail() {
       refetchActivities();
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to log activity");
+      toast.error(error.message || "Failed to commit changes");
     },
   });
 
   const handleLogActivity = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activityForm.action.trim()) {
-      toast.error("Please enter an action description");
+      toast.error("Please describe what you did");
       return;
     }
+    // Toyota mode: Simple fields only, platform signs automatically
     logActivityMutation.mutate({
       sessionId,
-      type: activityForm.type,
       action: activityForm.action,
       category: activityForm.category as any,
       description: activityForm.description,
       source: activityForm.source,
+      // No crypto fields - platform signs automatically!
     });
   };
 
@@ -229,14 +230,14 @@ export default function SessionDetail() {
             className="lg:col-span-2"
           >
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-2xl font-bold text-white">Activity Log</h3>
+              <h3 className="text-2xl font-bold text-white">Version History</h3>
               <Button
                 onClick={() => setShowActivityForm(!showActivityForm)}
                 size="sm"
-                className="bg-blue-600 hover:bg-blue-700"
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
               >
-                <Plus className="mr-2 h-4 w-4" />
-                Log Activity
+                <GitCommit className="mr-2 h-4 w-4" />
+                Commit Changes
               </Button>
             </div>
 
@@ -247,30 +248,43 @@ export default function SessionDetail() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <Card className="bg-slate-800/50 border-slate-700/50 mb-6">
-                  <CardContent className="p-6">
+                <Card className="bg-gradient-to-br from-slate-800/80 via-slate-800/50 to-slate-900/80 border-slate-700/50 backdrop-blur-sm mb-6">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-blue-500/20 rounded-lg">
+                        <GitCommit className="h-5 w-5 text-blue-400" />
+                      </div>
+                      <div className="flex-1">
+                        <CardTitle className="text-white">Commit Your Changes</CardTitle>
+                        <p className="text-sm text-slate-400 mt-1">
+                          Track every creative decision in your version history
+                        </p>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
                     <form onSubmit={handleLogActivity} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium text-white mb-2">
-                            Activity Type
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="block text-sm font-medium text-white">
+                            What did you do?
                           </label>
-                          <select
-                            value={activityForm.type}
+                          <Input
+                            placeholder="e.g., Added melody, Adjusted tempo, Generated lyrics..."
+                            value={activityForm.action}
                             onChange={(e) =>
                               setActivityForm({
                                 ...activityForm,
-                                type: e.target.value as "human" | "ai",
+                                action: e.target.value,
                               })
                             }
-                            className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white"
-                          >
-                            <option value="human">Human</option>
-                            <option value="ai">AI</option>
-                          </select>
+                            className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400"
+                            autoFocus
+                          />
                         </div>
-                        <div>
-                          <label className="block text-sm font-medium text-white mb-2">
+
+                        <div className="space-y-2">
+                          <label className="block text-sm font-medium text-white">
                             Category
                           </label>
                           <select
@@ -278,7 +292,7 @@ export default function SessionDetail() {
                             onChange={(e) =>
                               setActivityForm({
                                 ...activityForm,
-                                category: e.target.value,
+                                category: e.target.value as any,
                               })
                             }
                             className="w-full px-3 py-2 bg-slate-700/50 border border-slate-600 rounded-lg text-white"
@@ -292,26 +306,9 @@ export default function SessionDetail() {
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Action
-                        </label>
-                        <Input
-                          placeholder="e.g., Added melody, Generated harmony"
-                          value={activityForm.action}
-                          onChange={(e) =>
-                            setActivityForm({
-                              ...activityForm,
-                              action: e.target.value,
-                            })
-                          }
-                          className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Source
+                      <div className="space-y-2">
+                        <label className="block text-sm font-medium text-white">
+                          Tool/Source
                         </label>
                         <select
                           value={activityForm.source}
@@ -331,12 +328,12 @@ export default function SessionDetail() {
                         </select>
                       </div>
 
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Description (Optional)
+                      <div className="space-y-2">
+                        <label className="block text-sm font-medium text-white">
+                          Additional Details (Optional)
                         </label>
                         <Textarea
-                          placeholder="Add more details about this activity..."
+                          placeholder="Any extra context about this change..."
                           value={activityForm.description}
                           onChange={(e) =>
                             setActivityForm({
@@ -349,25 +346,54 @@ export default function SessionDetail() {
                         />
                       </div>
 
-                      <div className="flex gap-3">
+                      {/* Crypto Preview (Pro Mode teaser) */}
+                      <div className="bg-slate-900/50 border border-slate-700/50 rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-2">
+                          <p className="text-xs text-slate-400 font-medium">Cryptographic Verification</p>
+                          <Badge variant="outline" className="text-xs text-purple-400 border-purple-400/30">
+                            Pro Mode
+                          </Badge>
+                        </div>
+                        <div className="space-y-1.5 text-xs">
+                          <div className="flex items-center gap-2 text-slate-500">
+                            <span className="font-mono">SHA-256 Hash:</span>
+                            <span className="text-slate-600">████████████████</span>
+                          </div>
+                          <div className="flex items-center gap-2 text-slate-500">
+                            <span className="font-mono">Signature:</span>
+                            <span className="text-slate-600">████████████████</span>
+                          </div>
+                          <p className="text-slate-600 mt-2 text-[10px]">
+                            🔒 Platform-signed commits maintain tamper-proof history
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex gap-3 pt-2">
                         <Button
                           type="submit"
                           disabled={logActivityMutation.isPending}
-                          className="bg-green-600 hover:bg-green-700"
+                          className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                          size="lg"
                         >
                           {logActivityMutation.isPending ? (
                             <>
                               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Logging...
+                              Committing...
                             </>
                           ) : (
-                            "Log Activity"
+                            <>
+                              <GitCommit className="mr-2 h-4 w-4" />
+                              Commit Changes
+                            </>
                           )}
                         </Button>
                         <Button
                           type="button"
                           variant="outline"
                           onClick={() => setShowActivityForm(false)}
+                          className="border-slate-600"
+                          size="lg"
                         >
                           Cancel
                         </Button>
@@ -394,11 +420,11 @@ export default function SessionDetail() {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.3, delay: idx * 0.05 }}
                   >
-                    <Card className="bg-slate-800/50 border-slate-700/50">
+                    <Card className="bg-slate-800/50 border-slate-700/50 hover:border-slate-600/50 transition-colors">
                       <CardContent className="p-4">
                         <div className="flex gap-4">
                           <div className="flex-shrink-0">
-                            {activity.type === "human" ? (
+                            {activity.type?.toLowerCase().includes('human') || activity.source === 'manual' ? (
                               <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
                                 <User className="h-5 w-5 text-green-400" />
                               </div>
@@ -409,7 +435,7 @@ export default function SessionDetail() {
                             )}
                           </div>
                           <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
+                            <div className="flex items-center gap-2 mb-1 flex-wrap">
                               <h4 className="font-semibold text-white">
                                 {activity.action}
                               </h4>
@@ -418,7 +444,7 @@ export default function SessionDetail() {
                               </Badge>
                               {activity.source && (
                                 <Badge variant="secondary" className="text-xs">
-                                  {activity.source}
+                                  {activity.source.toUpperCase()}
                                 </Badge>
                               )}
                             </div>
@@ -427,7 +453,19 @@ export default function SessionDetail() {
                                 {activity.description}
                               </p>
                             )}
-                            <p className="text-xs text-slate-500">
+
+                            {/* Crypto hash preview */}
+                            <div className="flex items-center gap-2 mt-2 p-2 bg-slate-900/30 rounded border border-slate-700/30">
+                              <GitCommit className="h-3 w-3 text-slate-500" />
+                              <code className="text-xs font-mono text-slate-500">
+                                {activity.contentHash ? activity.contentHash.substring(0, 12) : '████████████'}...
+                              </code>
+                              <Badge variant="outline" className="text-[10px] text-purple-400 border-purple-400/30 ml-auto">
+                                Pro
+                              </Badge>
+                            </div>
+
+                            <p className="text-xs text-slate-500 mt-2">
                               {new Date(activity.createdAt).toLocaleString()}
                             </p>
                           </div>
@@ -520,6 +558,19 @@ export default function SessionDetail() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Collaborator Manager */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="mt-6"
+            >
+              <CollaboratorManager
+                sessionId={sessionId}
+                isOwner={session.userId === user?.id}
+              />
+            </motion.div>
           </motion.div>
         </div>
       </main>

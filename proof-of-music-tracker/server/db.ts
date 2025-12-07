@@ -1,15 +1,22 @@
 import { eq, and, desc, asc } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
-import { 
-  InsertUser, 
+import { drizzle } from "drizzle-orm/node-postgres";
+import pg from "pg";
+import {
+  InsertUser,
   users,
   musicSessions,
+  sessionCollaborators,
+  activityComments,
   activityLogs,
   userIntegrations,
   complianceChecklists,
   certificates,
   integrationTemplates,
   type MusicSession,
+  type SessionCollaborator,
+  type InsertSessionCollaborator,
+  type ActivityComment,
+  type InsertActivityComment,
   type ActivityLog,
   type UserIntegration,
   type ComplianceChecklist,
@@ -18,12 +25,16 @@ import {
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
+let _pool: pg.Pool | null = null;
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _pool = new pg.Pool({
+        connectionString: process.env.DATABASE_URL,
+      });
+      _db = drizzle(_pool);
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;
@@ -84,9 +95,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       updateSet.lastSignedIn = new Date();
     }
 
-    await db.insert(users).values(values).onDuplicateKeyUpdate({
-      set: updateSet,
-    });
+    await db.insert(users).values(values)
+      .onConflictDoUpdate({
+        target: users.openId,
+        set: updateSet,
+      });
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
@@ -105,12 +118,85 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function getUserById(userId: number) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot get user: database not available");
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createUser(user: InsertUser) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot create user: database not available");
+    throw new Error("Database not available");
+  }
+
+  const result = await db.insert(users).values(user).returning();
+  return result[0];
+}
+
+export async function updateUserLastSignedIn(userId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update user: database not available");
+    return;
+  }
+
+  await db.update(users)
+    .set({ lastSignedIn: new Date() })
+    .where(eq(users.id, userId));
+}
+
+export async function updateUserOpenId(userId: number, openId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update user: database not available");
+    return;
+  }
+
+  await db.update(users)
+    .set({ openId })
+    .where(eq(users.id, userId));
+}
+
+export async function updateUserPublicKey(userId: number, publicKey: string): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update user: database not available");
+    return;
+  }
+
+  await db.update(users)
+    .set({ publicKey, updatedAt: new Date() })
+    .where(eq(users.id, userId));
+}
+
 // ============= MUSIC SESSION QUERIES =============
 
 export async function createMusicSession(userId: number, data: {
   title: string;
   description?: string;
   genre?: string;
+  humanSeedHash?: string;
+  sessionSecret?: string;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -121,6 +207,8 @@ export async function createMusicSession(userId: number, data: {
     description: data.description,
     genre: data.genre,
     status: "active",
+    humanSeedHash: data.humanSeedHash,
+    sessionSecret: data.sessionSecret,
   });
 
   return result;
@@ -153,18 +241,175 @@ export async function updateMusicSession(sessionId: number, data: Partial<MusicS
     .where(eq(musicSessions.id, sessionId));
 }
 
+// ============= COLLABORATOR QUERIES =============
+
+export async function addCollaborator(data: InsertSessionCollaborator) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db.insert(sessionCollaborators).values(data);
+}
+
+export async function getSessionCollaborators(sessionId: number): Promise<SessionCollaborator[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select()
+    .from(sessionCollaborators)
+    .where(eq(sessionCollaborators.sessionId, sessionId))
+    .orderBy(asc(sessionCollaborators.createdAt));
+}
+
+export async function getUserCollaborations(userId: number): Promise<SessionCollaborator[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select()
+    .from(sessionCollaborators)
+    .where(and(
+      eq(sessionCollaborators.userId, userId),
+      eq(sessionCollaborators.status, "accepted")
+    ))
+    .orderBy(desc(sessionCollaborators.acceptedAt));
+}
+
+export async function updateCollaborator(collaboratorId: number, data: Partial<SessionCollaborator>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db.update(sessionCollaborators)
+    .set({ ...data, updatedAt: new Date() })
+    .where(eq(sessionCollaborators.id, collaboratorId));
+}
+
+export async function getCollaboratorById(collaboratorId: number): Promise<SessionCollaborator | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select()
+    .from(sessionCollaborators)
+    .where(eq(sessionCollaborators.id, collaboratorId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function removeCollaborator(collaboratorId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db.delete(sessionCollaborators)
+    .where(eq(sessionCollaborators.id, collaboratorId));
+}
+
+export async function hasSessionAccess(sessionId: number, userId: number): Promise<{ hasAccess: boolean; role?: string }> {
+  const db = await getDb();
+  if (!db) return { hasAccess: false };
+
+  // Check if user is owner
+  const session = await db.select()
+    .from(musicSessions)
+    .where(eq(musicSessions.id, sessionId))
+    .limit(1);
+
+  if (session.length > 0 && session[0].userId === userId) {
+    return { hasAccess: true, role: 'owner' };
+  }
+
+  // Check if user is collaborator
+  const collaboration = await db.select()
+    .from(sessionCollaborators)
+    .where(and(
+      eq(sessionCollaborators.sessionId, sessionId),
+      eq(sessionCollaborators.userId, userId),
+      eq(sessionCollaborators.status, "accepted")
+    ))
+    .limit(1);
+
+  if (collaboration.length > 0) {
+    return { hasAccess: true, role: collaboration[0].role };
+  }
+
+  return { hasAccess: false };
+}
+
+// ============= COMMENT QUERIES =============
+
+export async function addActivityComment(data: InsertActivityComment) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db.insert(activityComments).values(data);
+}
+
+export async function getCommentsForActivity(activityId: number): Promise<ActivityComment[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select()
+    .from(activityComments)
+    .where(eq(activityComments.activityId, activityId))
+    .orderBy(desc(activityComments.createdAt));
+}
+
+export async function getCommentsForSession(sessionId: number, filters?: { type?: string; status?: string }): Promise<ActivityComment[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions = [eq(activityComments.sessionId, sessionId)];
+
+  if (filters?.type) {
+    conditions.push(eq(activityComments.type, filters.type as any));
+  }
+  if (filters?.status) {
+    conditions.push(eq(activityComments.status, filters.status as any));
+  }
+
+  return db.select()
+    .from(activityComments)
+    .where(and(...conditions))
+    .orderBy(desc(activityComments.createdAt));
+}
+
+export async function updateCommentStatus(commentId: number, status: 'open' | 'resolved' | 'dismissed') {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  return db.update(activityComments)
+    .set({ status, updatedAt: new Date() })
+    .where(eq(activityComments.id, commentId));
+}
+
+export async function getCommentById(commentId: number): Promise<ActivityComment | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select()
+    .from(activityComments)
+    .where(eq(activityComments.id, commentId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
 // ============= ACTIVITY LOG QUERIES =============
 
 export async function logActivity(data: {
   sessionId: number;
   userId: number;
-  type: "human" | "ai";
+  type: string;
   action: string;
   category: string;
   description?: string;
   details?: Record<string, unknown>;
   source?: string;
   duration?: number;
+  // Phase 2: Cryptographic fields
+  eventTimestamp?: Date;
+  contentHash?: string;
+  signature?: string;
+  nonce?: string;
+  algorithm?: string;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -173,12 +418,19 @@ export async function logActivity(data: {
     sessionId: data.sessionId,
     userId: data.userId,
     type: data.type,
+    source: data.source as any || 'HUMAN_INPUT',
     action: data.action,
     category: data.category as any,
     description: data.description,
     details: data.details,
-    source: data.source,
+    platform: data.source,
     duration: data.duration,
+    // Cryptographic fields
+    eventTimestamp: data.eventTimestamp || new Date(),
+    contentHash: data.contentHash,
+    signature: data.signature,
+    nonce: data.nonce,
+    algorithm: data.algorithm || 'ED25519',
   });
 }
 
@@ -189,6 +441,18 @@ export async function getSessionActivities(sessionId: number) {
   return db.select().from(activityLogs)
     .where(eq(activityLogs.sessionId, sessionId))
     .orderBy(asc(activityLogs.createdAt));
+}
+
+export async function getActivityById(activityId: number): Promise<ActivityLog | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select()
+    .from(activityLogs)
+    .where(eq(activityLogs.id, activityId))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
 }
 
 export async function getActivityStats(sessionId: number) {
@@ -312,6 +576,11 @@ export async function createCertificate(data: {
   contributionBreakdown?: Record<string, unknown>;
   certificatePdfUrl?: string;
   certificateJsonUrl?: string;
+  // Phase 3: Cryptographic fields
+  sessionHash?: string;
+  passLegal?: boolean;
+  certSignature?: string;
+  algorithm?: string;
 }) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
@@ -328,6 +597,11 @@ export async function createCertificate(data: {
     contributionBreakdown: data.contributionBreakdown,
     certificatePdfUrl: data.certificatePdfUrl,
     certificateJsonUrl: data.certificateJsonUrl,
+    // Cryptographic fields
+    sessionHash: data.sessionHash || '',
+    passLegal: data.passLegal || false,
+    certSignature: data.certSignature,
+    algorithm: data.algorithm || 'ED25519',
     status: "active",
   });
 }

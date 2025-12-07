@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import DashboardNav from "@/components/DashboardNav";
 import { trpc } from "@/lib/trpc";
 import {
@@ -13,7 +15,7 @@ import {
   Loader2,
   Play,
   Pause,
-  Archive,
+  Sparkles,
 } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
@@ -23,7 +25,11 @@ export default function Sessions() {
   const { isAuthenticated } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [showNewSessionForm, setShowNewSessionForm] = useState(false);
-  const [newSession, setNewSession] = useState({ title: "", genre: "" });
+  const [newSession, setNewSession] = useState({
+    title: "",
+    description: "",
+    genre: ""
+  });
 
   const { data: sessions, isLoading, refetch } = trpc.sessions.list.useQuery(undefined, {
     enabled: isAuthenticated,
@@ -31,8 +37,8 @@ export default function Sessions() {
 
   const createSessionMutation = trpc.sessions.create.useMutation({
     onSuccess: () => {
-      toast.success("Session created successfully!");
-      setNewSession({ title: "", genre: "" });
+      toast.success("🎵 Session created! Start logging your creative process.");
+      setNewSession({ title: "", description: "", genre: "" });
       setShowNewSessionForm(false);
       refetch();
     },
@@ -59,7 +65,8 @@ export default function Sessions() {
     }
     createSessionMutation.mutate({
       title: newSession.title,
-      genre: newSession.genre,
+      description: newSession.description || undefined,
+      genre: newSession.genre || undefined,
     });
   };
 
@@ -109,40 +116,72 @@ export default function Sessions() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="bg-slate-800/50 border-slate-700/50 mb-6">
-                <CardContent className="p-6">
+              <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm mb-6">
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-blue-500/20 rounded-lg">
+                      <Sparkles className="h-5 w-5 text-blue-400" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-white">Start a New Project</CardTitle>
+                      <p className="text-sm text-slate-400 mt-1">
+                        Track your creative journey from first idea to final track
+                      </p>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
                   <form onSubmit={handleCreateSession} className="space-y-4">
                     <div>
-                      <label className="block text-sm font-medium text-white mb-2">
-                        Session Title
-                      </label>
+                      <Label className="text-white text-sm font-medium">
+                        Project Title <span className="text-red-400">*</span>
+                      </Label>
                       <Input
-                        placeholder="e.g., Summer Vibes EP"
+                        placeholder="e.g., Summer Vibes EP, Late Night Jazz Session..."
                         value={newSession.title}
                         onChange={(e) =>
                           setNewSession({ ...newSession, title: e.target.value })
                         }
-                        className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400"
+                        className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400 mt-2"
+                        disabled={createSessionMutation.isPending}
+                        autoFocus
                       />
                     </div>
+
                     <div>
-                      <label className="block text-sm font-medium text-white mb-2">
-                        Genre (Optional)
-                      </label>
+                      <Label className="text-white text-sm font-medium">
+                        Description
+                      </Label>
+                      <Textarea
+                        placeholder="What's the vibe? What inspired this project?"
+                        value={newSession.description}
+                        onChange={(e) =>
+                          setNewSession({ ...newSession, description: e.target.value })
+                        }
+                        className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400 mt-2 min-h-[80px]"
+                        disabled={createSessionMutation.isPending}
+                      />
+                    </div>
+
+                    <div>
+                      <Label className="text-white text-sm font-medium">Genre</Label>
                       <Input
-                        placeholder="e.g., Electronic, Hip-Hop"
+                        placeholder="Electronic, Hip-Hop, Jazz, etc."
                         value={newSession.genre}
                         onChange={(e) =>
                           setNewSession({ ...newSession, genre: e.target.value })
                         }
-                        className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400"
+                        className="bg-slate-700/50 border-slate-600 text-white placeholder-slate-400 mt-2"
+                        disabled={createSessionMutation.isPending}
                       />
                     </div>
-                    <div className="flex gap-3">
+
+                    <div className="flex gap-3 pt-4">
                       <Button
                         type="submit"
                         disabled={createSessionMutation.isPending}
-                        className="bg-green-600 hover:bg-green-700"
+                        className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                        size="lg"
                       >
                         {createSessionMutation.isPending ? (
                           <>
@@ -150,13 +189,22 @@ export default function Sessions() {
                             Creating...
                           </>
                         ) : (
-                          "Create Session"
+                          <>
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            Start Project
+                          </>
                         )}
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setShowNewSessionForm(false)}
+                        onClick={() => {
+                          setShowNewSessionForm(false);
+                          setNewSession({ title: "", description: "", genre: "" });
+                        }}
+                        disabled={createSessionMutation.isPending}
+                        className="border-slate-600"
+                        size="lg"
                       >
                         Cancel
                       </Button>
