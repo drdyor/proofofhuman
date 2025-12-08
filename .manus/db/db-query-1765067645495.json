@@ -1,0 +1,9 @@
+{
+  "query": "DROP TABLE IF EXISTS editEvents; DROP TABLE IF EXISTS audioTracks; DROP TABLE IF EXISTS complianceChecks; DROP TABLE IF EXISTS certificates; DROP TABLE IF EXISTS collaborators; DROP TABLE IF EXISTS projects;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user rDzW6PPp2WuFy9U.c3f0e300b0b8 --database Ux3P56sdVDquE7qd74vqZu --execute DROP TABLE IF EXISTS editEvents; DROP TABLE IF EXISTS audioTracks; DROP TABLE IF EXISTS complianceChecks; DROP TABLE IF EXISTS certificates; DROP TABLE IF EXISTS collaborators; DROP TABLE IF EXISTS projects;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1206
+}

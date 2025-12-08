@@ -1,0 +1,6 @@
+DROP TABLE IF EXISTS editEvents;
+DROP TABLE IF EXISTS audioTracks;
+DROP TABLE IF EXISTS complianceChecks;
+DROP TABLE IF EXISTS certificates;
+DROP TABLE IF EXISTS collaborators;
+DROP TABLE IF EXISTS projects;
