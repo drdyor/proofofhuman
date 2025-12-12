@@ -1,0 +1,76 @@
+AI Music Studio - Third Party Notices
+=====================================
+
+This repository contains code and models from the following open-source projects:
+
+1. COALA: Co-Aligned Autoencoders for Learning Semantically Enriched Audio Representations
+   Repository: https://github.com/xavierfav/coala
+   License: MIT License
+   Copyright (c) 2024 Xavier Favory
+   Used for: Audio feature extraction and human-likeness detection
+
+2. Sony MEGAMI: Music Enhancement and Generation with Artificial Music Intelligence
+   Repository: https://github.com/SonyResearch/MEGAMI
+   License: MIT License
+   Copyright (c) 2024 Sony Corporation
+   Used for: Music mixing capabilities
+
+3. Sony SoundReactor VAE: Video-to-Audio Generation
+   Repository: https://github.com/SonyResearch/soundreactor_vae
+   License: MIT License
+   Copyright (c) 2024 Sony Corporation
+   Used for: Video-to-audio generation
+
+4. Meta AudioCraft / MusicGen
+   Repository: https://github.com/facebookresearch/audiocraft
+   License: MIT License (code and small/medium model weights only)
+   Copyright (c) Meta Platforms, Inc. and affiliates
+   Used for: Local music generation (musicgen-small and musicgen-medium only)
+   Note: We do NOT use the academic-only large models (3.3B parameters)
+
+5. Stability AI Stable Audio Tools
+   Repository: https://github.com/Stability-AI/stable-audio-tools
+   License: Apache License 2.0 (code), Stability AI Community License (weights)
+   Copyright (c) 2024 Stability AI
+   Used for: Local music generation with CC-0 training data
+   Note: Commercial use allowed for < 100k monthly active users
+
+6. Eachlabs API
+   Website: https://eachlabs.ai
+   Used for: Fallback music generation provider
+   Note: Requires API key (EACHLABS_API_KEY environment variable)
+
+=====================================
+Full License Texts
+=====================================
+
+See the following files for complete license texts:
+- third_party/coala/LICENSE (MIT)
+- third_party/SonyResearch/megami/LICENSE (MIT)
+- third_party/SonyResearch/soundreactor_vae/LICENSE (MIT)
+- third_party/audiocraft/LICENSE (MIT)
+- third_party/stable-audio-tools/LICENSE (Apache-2.0)
+
+=====================================
+Training Data Provenance
+=====================================
+
+- COALA: Trained on Sony-owned in-studio recordings + FMA (CC-0)
+- Sony models: Trained on Sony-owned data
+- MusicGen-small/medium: Trained on Meta-owned recordings + Shutterstock cleared library
+- Stable Audio Open: Trained on Freesound (CC-0/CC-BY) + Free Music Archive
+
+All training data is either owned by the model creators or is CC-0/CC-BY licensed.
+No proprietary or copyrighted training data is used without permission.
+
+=====================================
+User-Visible Attribution
+=====================================
+
+This product contains:
+- Code © Meta Platforms, Inc. (MIT License)
+- Code © Sony Corporation (MIT License)  
+- Code © Xavier Favory (MIT License)
+- Code © Stability AI (Apache License 2.0)
+
+For full attribution details, see: /about/licenses

@@ -1,145 +1,110 @@
-# AI Music Studio - Production-Grade TODO
+# AI Music Studio - Cost-Optimized MIT-Licensed Implementation
 
-## Phase 1: Multi-Provider Orchestrator
-- [x] Create provider interface and base classes
-- [ ] Implement Suno API provider (gcui-art/suno-api integration)
-- [ ] Implement AudioCraft provider (self-hosted)
-- [x] Implement Eachlabs provider (already done, refactor)
-- [x] Build intelligent provider selection logic
-- [x] Provider health checking and fallback
-- [ ] Provider cost tracking and analytics
-- [ ] Request Suno cookie configuration
-- [ ] Request 2Captcha API key for Suno
+## PHASE 1: Clone Real MIT-Licensed Repositories
+- [x] Create third_party/ directory structure
+- [x] Clone xavierfav/coala (MIT) - Audio feature extraction
+- [x] Clone SonyResearch/MEGAMI (MIT) - Music mixing
+- [x] Clone SonyResearch/soundreactor_vae (MIT) - Audio generation
+- [x] Clone facebookresearch/audiocraft (MIT code)
+- [x] Clone Stability-AI/stable-audio-tools (Apache-2)
+- [x] Download audio_encoder_epoch_200.pt (9.1MB MIT checkpoint - included)
+- [ ] Download musicgen-small weights (300MB MIT)
+- [ ] Download stable-audio-open.pt (1.1GB community license)
 
-## Phase 2: AudioCraft Self-Hosted
-- [ ] Install AudioCraft dependencies (PyTorch, audiocraft)
-- [ ] Download MusicGen models (small, medium, large)
-- [ ] Create AudioCraft inference server (FastAPI)
-- [ ] Implement text-to-music endpoint
-- [ ] Implement melody conditioning endpoint
-- [ ] Model caching and optimization
-- [ ] GPU acceleration setup
-- [ ] Health check endpoint
+## PHASE 2: COALA Audio Feature Extraction Service
+- [x] Create services/coala_analyzer.py
+- [x] Implement COALAAudioAnalyzer class
+- [x] Load audio_encoder_epoch_200.pt model
+- [x] Implement extract_features() method
+- [x] Return 512-D embedding for audio files
+- [x] Create FastAPI endpoint for Node.js integration
+- [ ] Test COALA feature extraction on sample audio
 
-## Phase 3: Advanced Audio Processing
-- [ ] Install FFmpeg and audio processing libraries
-- [ ] Tempo modification (librosa time_stretch)
-- [ ] Pitch shifting (librosa pitch_shift)
-- [ ] Audio effects (pedalboard: reverb, delay, EQ, compression)
-- [ ] Stem separation (Spleeter or Demucs)
-- [ ] Audio normalization and mastering
-- [ ] Format conversion (MP3, WAV, OGG, FLAC)
-- [ ] Waveform trimming and splicing
-- [ ] Batch processing queue
+## PHASE 3: Sony Research Provider Integration
+- [ ] Create SonyMEGAMIProvider class
+- [ ] Create SonySoundReactorProvider class
+- [ ] Implement music mixing capabilities (MEGAMI)
+- [ ] Implement video-to-audio generation (SoundReactor)
+- [ ] Add to provider orchestrator
+- [ ] Test Sony providers
 
-## Phase 4: Audio Editing Interface
-- [x] Install Wavesurfer.js and plugins
-- [x] Waveform visualization
-- [x] Playback controls (play, pause, seek, speed, volume)
-- [x] Regions plugin for trimming and selection
-- [ ] Envelope plugin for fade in/out and volume curves
-- [x] Timeline plugin for time markers
-- [x] Minimap plugin for navigation
-- [x] Real-time waveform updates
-- [ ] Zoom and scroll controls
-- [ ] Multi-track support
+## PHASE 4: Local Inference Setup (Zero API Cost)
+- [ ] Create LocalMusicGenSmallProvider class
+- [ ] Load musicgen-small model (300MB MIT weights)
+- [ ] Implement local text-to-music generation
+- [ ] Create LocalStableAudioProvider class
+- [ ] Load stable-audio-open model (1.1GB)
+- [ ] Implement local Stable Audio generation
+- [ ] Update provider priority: Stable Audio > MusicGen-small > Sony > Eachlabs
+- [ ] Remove all academic-only model references
 
-## Phase 5: Event Signing & Legal Compliance
-- [ ] Client-side event signing before submission
-- [ ] Server-side signature verification
-- [ ] Nonce generation to prevent replay attacks
-- [ ] Timestamp validation (prevent backdating)
-- [ ] Legal compliance scoring (5 checks)
-  - [ ] Mandatory human seed present
-  - [ ] Minimum 30% human contribution
-  - [ ] At least 3 distinct edit types
-  - [ ] Session duration > 10 minutes
-  - [ ] Final approval event logged
-- [ ] Real-time compliance status display
-- [ ] Pass/fail determination for certificate eligibility
+## PHASE 5: COALA-Based Human-Likeness Scoring
+- [ ] Create services/human-scoring.ts
+- [ ] Implement HumanContributionAnalyzer class
+- [ ] Extract COALA features for before/after audio
+- [ ] Calculate activity score from edit events
+- [ ] Combine COALA features + activity for final score
+- [ ] Implement coalaImprovement calculation (15% minimum)
+- [ ] Real-time human-likeness percentage display
+- [ ] Before/after comparison in UI
 
-## Phase 6: Certificates & Reports
-- [ ] Platform-signed certificate generation
-- [ ] Certificate verification endpoint (public, no auth)
-- [ ] Human Contribution Report generator
-- [ ] Edit history timeline with percentages
-- [ ] Exportable formats (JSON, PDF)
-- [ ] QR code generation for verification
-- [ ] Certificate preview with beautiful design
-- [ ] Shareable verification links
-- [ ] Multi-provider attribution in certificates
+## PHASE 6: Enhanced Compliance Checks
+- [ ] Update compliance-checker.ts with COALA scores
+- [ ] Minimum 30% human contribution score
+- [ ] At least 3 distinct edit types
+- [ ] Minimum 10 minutes editing duration
+- [ ] Minimum 15% COALA improvement
+- [ ] Final approval event required
+- [ ] Real-time compliance status indicator
+- [ ] Certificate only issued when all checks pass
 
-## Phase 7: Embeddable Widget
-- [ ] Public embed route (/embed/[trackId])
-- [ ] Iframe-embeddable player with waveform
-- [ ] Edit history display in widget
-- [ ] Compliance badge in widget
-- [ ] Verification link in widget
-- [ ] Responsive embed sizing
-- [ ] Copy embed code functionality
-- [ ] Provider attribution display
+## PHASE 7: Legal Attribution & Compliance
+- [ ] Create THIRD_PARTY_LICENSES.md
+- [x] Create root NOTICE file with all dependencies
+- [ ] Add SPDX headers to copied code files
+- [x] Add MIT license text for COALA
+- [x] Add MIT license text for Sony Research models
+- [x] Add MIT license text for MusicGen
+- [x] Add Apache-2 license text for Stable Audio
+- [ ] Create user-visible attribution page
+- [x] Add "This product contains code © Meta Platforms, Inc. (MIT)"
+- [x] Add "This product uses Stable Audio Open (Apache-2)"
 
-## Phase 8: Professional UI & Dashboard
-- [ ] Dashboard layout with sidebar navigation
-- [x] Project creation wizard with seed upload
-- [x] Provider selection UI (Suno/AudioCraft/Eachlabs)
-- [x] Session detail page with audio player
-- [x] Edit tools panel with visual controls
-- [x] Activity timeline with color-coded events
-- [ ] Compliance checklist visualization
-- [ ] Certificate gallery page
-- [ ] Settings page with keypair management
-- [ ] Analytics dashboard (sessions, compliance rate, human %, provider usage)
-- [ ] Cost tracking per provider
-- [x] Educational content page about copyright
-- [x] Dark/light theme support
-- [x] Responsive design for mobile
+## PHASE 8: Cost Optimization Tracking
+- [ ] Track cost per generation metric
+- [ ] Display "Local Generation - $0.00 API cost" in UI
+- [ ] Show cost savings vs API providers
+- [ ] Analytics dashboard for generation costs
+- [ ] Performance metrics (<3s for human-likeness scoring)
 
-## Phase 9: Testing & Quality
-- [x] Vitest tests for all tRPC procedures
-- [x] Provider orchestrator tests
-- [ ] Cryptographic verification tests
-- [ ] Hash chain integrity tests
-- [ ] Compliance scoring tests
-- [ ] Certificate generation tests
-- [ ] Audio processing tests
-- [ ] Suno API integration tests
-- [ ] AudioCraft integration tests
-- [ ] Frontend component tests
-- [ ] End-to-end user flow tests
+## PHASE 9: UI Updates
+- [ ] Display COALA human-likeness score in real-time
+- [ ] Show before/after COALA improvement percentage
+- [ ] Compliance checklist with COALA metrics
+- [ ] Cost savings indicator
+- [ ] Provider selection UI (local models prioritized)
+- [ ] Educational content about MIT licensing
 
-## Phase 10: Production Readiness
-- [ ] Error monitoring setup
-- [ ] Rate limiting for API endpoints
-- [ ] CORS configuration
-- [ ] Security headers
-- [ ] Database backup strategy
-- [ ] CDN for static assets
-- [ ] SSL certificate configuration
-- [ ] User documentation
-- [ ] Developer API documentation
-- [ ] Legal compliance guide
-- [ ] Provider setup guides (Suno, AudioCraft)
-- [ ] Deployment checklist
-- [ ] Performance optimization
-- [ ] Load testing
+## PHASE 10: Testing & Validation
+- [ ] Test COALA feature extraction
+- [ ] Test Sony providers
+- [ ] Test local MusicGen-small generation
+- [ ] Test local Stable Audio generation
+- [ ] Test human-likeness scoring accuracy
+- [ ] Test compliance checks with COALA
+- [ ] Verify all licenses are properly attributed
+- [ ] Performance testing (<$0.005 per generation)
 
+## SUCCESS METRICS
+- **Cost per generation:** <$0.005 (target vs current $0.05-0.10)
+- **Human detection accuracy:** >85% using COALA + events
+- **Legal compliance:** 100% MIT/Apache licensed components
+- **Performance:** <3 seconds for human-likeness scoring
+- **Zero ongoing API costs** for music generation
 
-## Suno API Clone Integration
-- [x] Clone gcui-art/suno-api repository into project
-- [x] Set up as git submodule or separate service
-- [x] Configure environment variables for Suno cookie
-- [x] Install Node.js dependencies for suno-api
-- [ ] Create startup script to run suno-api alongside main app
-- [ ] Configure proxy to route /suno-api/* to suno-api service
-- [ ] Test Suno API integration with SunoProvider
-
-
-## CaptchaHarvester Integration (Zero-Cost CAPTCHA Solving)
-- [x] Clone CaptchaHarvester repository
-- [x] Install Python dependencies for harvester
-- [ ] Configure harvester for hCaptcha
-- [ ] Create startup script for harvester
-- [ ] Integrate harvester tokens with suno-api
-- [x] Document manual CAPTCHA solving workflow
-- [ ] Test end-to-end Suno generation with harvester
+## CRITICAL: What NOT to Use
+- ❌ Any "academic-only" model weights
+- ❌ MusicGen large (3.3B parameters - academic license)
+- ❌ Any repository without clear MIT/Apache license
+- ❌ Proprietary training data dependencies
+- ❌ Fictional "coala-pytorch" package
