@@ -108,3 +108,110 @@
 - ❌ Any repository without clear MIT/Apache license
 - ❌ Proprietary training data dependencies
 - ❌ Fictional "coala-pytorch" package
+
+
+## 🚀 DUAL-MODE PLATFORM: IMPORT & ENHANCE (ADDITIVE - NO DELETIONS)
+
+### Golden Rules
+- ❌ NOTHING GETS DELETED/MOVED/RENAMED
+- ✅ EVERYTHING NEW HAS "_enh" SUFFIX OR "enhancement/" FOLDER
+- ✅ ALL BEHIND ENABLE_ENHANCEMENT=true FLAG (default=false)
+
+### Phase 1: Enhancement Directory Structure
+- [x] Create enhancement/ root directory
+- [x] Create enhancement/services/ for backend logic
+- [x] Create enhancement/ui/ for React components
+- [x] Create enhancement/api/ for tRPC routes
+- [x] Create enhancement/features.ts for feature flags
+- [ ] Create enhancement/index.ts for re-exports
+- [x] Add ENABLE_ENHANCEMENT env variable (default=false)
+
+### Phase 2: Clone Additional MIT Repositories
+- [x] Clone ilaria-manco/word2wave (MIT, includes COALA!)
+- [x] Clone microsoft/muzic (MIT, lyric-to-melody)
+- [x] Verify Sony MEGAMI already cloned (professional mixing)
+- [x] Create enhancement/third_party/ directory
+- [ ] Copy LICENSE files to enhancement/THIRD_PARTY.md
+
+### Phase 3: Audio Import & Analysis
+- [x] Create enhancement/services/import.analyser.ts
+- [x] Support Suno, Udio, MusicGen, generic WAV/MP3 import
+- [x] Detect audio source automatically
+- [x] Extract baseline COALA metrics
+- [x] Analyze dynamic range, frequency balance, stereo width
+- [x] Identify improvement opportunities
+- [ ] Store baseline metrics in database
+
+### Phase 4: Professional Enhancement Tools
+- [x] Create enhancement/services/audio-enhancer.ts
+- [x] Implement EQProcessor (professional equalization)
+- [x] Implement Compressor (dynamic range control)
+- [x] Implement Reverb (spatial enhancement)
+- [x] Implement Limiter (loudness optimization)
+- [x] Implement StereoEnhancer (width and imaging)
+- [x] Create MasteringChain (combines all processors)
+- [x] Track each enhancement as improvement event
+
+### Phase 5: Enhancement UI Components
+- [ ] Create enhancement/ui/ImportModal.tsx
+- [ ] File upload with drag-and-drop
+- [ ] Source detection display
+- [ ] Create enhancement/ui/EnhancementPanel.tsx
+- [ ] Professional enhancement controls (EQ, compression, etc.)
+- [ ] Real-time preview with Wavesurfer.js (reuse existing)
+- [ ] Create enhancement/ui/MetricsCompare.tsx
+- [ ] Before/after metrics visualization
+- [ ] Improvement percentage display
+- [ ] Add /enhance route (parallel to /studio)
+
+### Phase 6: Improvement Certificate System
+- [ ] Create enhancement/services/improvement-cert.ts
+- [ ] Calculate improvement metrics (dynamic range, frequency, etc.)
+- [ ] Generate "Improvement Certificate" template
+- [ ] Show before/after COALA scores
+- [ ] Display professional enhancement score (0-100)
+- [ ] Export as PDF with visual before/after comparison
+- [ ] Add to existing certificate module (new branch only)
+
+### Phase 7: Database & API
+- [ ] Create enh_project table (references projects, nullable)
+- [ ] Add imported_file, baseline, current, events columns
+- [ ] Create enhancement/api/import.route.ts
+- [ ] Create enhancement/api/enhance.route.ts
+- [ ] Integrate with existing activity bus (enh_ prefix events)
+- [ ] Add enhancement mode to existing compliance checks
+
+### Phase 8: Provider Integration
+- [ ] Create enhancement/services/word2wave.provider.ts
+- [ ] Create enhancement/services/muzic-enh.provider.ts
+- [ ] Create OrchestratorEnh class (parallel to existing)
+- [ ] Feature flag gate for enhancement providers
+- [ ] Reuse existing COALA client for metrics
+
+### Phase 9: Cost Tracking & Metrics
+- [ ] Track cost per enhancement (target: ≤$0.05)
+- [ ] Measure quality uplift percentage (target: ≥25%)
+- [ ] Track import-to-certificate time (target: <3min)
+- [ ] Dashboard for enhancement metrics
+- [ ] Zero regression testing on generation flow
+
+### Success Metrics
+- **Cost per enhancement:** ≤$0.05 (GPU amortized)
+- **Average quality uplift:** ≥25% (baseline → enhanced)
+- **Import → certificate time:** <3 minutes
+- **Zero regression:** Existing generation flow unaffected
+
+### Value Proposition Update
+**From:** "Generate AI music with human proof"
+**To:** "Transform any AI-generated music into professional-quality tracks + Generate with proof"
+
+**Target Customers:**
+- Suno/Udio users wanting professional sound
+- Content creators using AI music
+- Indies who can't afford professional mixing
+- Anyone needing "human enhanced" certification
+
+**Pricing Strategy:**
+- Free tier: Basic enhancement + metrics
+- Pro tier ($9.99): Professional mastering + certificate
+- Enterprise: Bulk processing + API access
